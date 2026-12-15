@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
   <title>Faviconka</title>
-  <rect width="64" height="64" rx="18" fill="#14110f"/>
-  <rect x="15" y="15" width="34" height="34" rx="6" fill="none" stroke="#ffb020" stroke-width="5"/>
-  <rect x="26" y="26" width="12" height="12" rx="2" fill="#ffb020"/>
+  <rect width="64" height="64" rx="16" fill="#14110f"/>
+  <rect x="8" y="8" width="30" height="30" rx="7" fill="#ffb020"/>
+  <rect x="26" y="26" width="20" height="20" rx="5" fill="#ffd27a" stroke="#14110f" stroke-width="3.5"/>
+  <rect x="40" y="40" width="15" height="15" rx="3.5" fill="#fff3d6" stroke="#14110f" stroke-width="3.5"/>
 </svg>
