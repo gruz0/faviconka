@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/gruz0/faviconka/compare/v1.1.1...v1.1.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* improve accessibility, error recovery and narrow-screen layout ([#6](https://github.com/gruz0/faviconka/issues/6)) ([ab4629d](https://github.com/gruz0/faviconka/commit/ab4629db9d71c35e02a35639a6175d4fb05da6f1))
+
 ## [1.1.1](https://github.com/gruz0/faviconka/compare/v1.1.0...v1.1.1) (2026-12-19)
 
 
