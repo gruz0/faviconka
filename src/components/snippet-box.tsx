@@ -6,16 +6,18 @@ type Props = {
 }
 
 export function SnippetBox({ snippet, onCopied }: Props) {
-  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [attempt, setAttempt] = useState<{ text: string; ok: boolean } | null>(null)
+  // The result of a copy says nothing about tags that have changed since.
+  const current = attempt?.text === snippet ? attempt : null
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(snippet)
-      setStatus('copied')
+      setAttempt({ text: snippet, ok: true })
       onCopied()
     } catch {
       // Clipboard access can be blocked; the text stays selectable.
-      setStatus('failed')
+      setAttempt({ text: snippet, ok: false })
     }
   }
 
@@ -29,7 +31,7 @@ export function SnippetBox({ snippet, onCopied }: Props) {
           Copy tags
         </button>
         <span role="status" className="status">
-          {status === 'copied' ? 'Copied' : status === 'failed' ? 'Could not copy. Select the text and copy it.' : ''}
+          {current ? (current.ok ? 'Copied' : 'Could not copy. Select the text and copy it.') : ''}
         </span>
       </div>
     </div>

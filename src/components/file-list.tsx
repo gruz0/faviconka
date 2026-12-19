@@ -16,7 +16,12 @@ export function FileList({ files, onDownload }: Props) {
             <span className="size">{formatBytes(file.bytes.length)}</span>
             <p>{file.purpose}</p>
           </div>
-          <button type="button" className="button secondary" onClick={() => onDownload(file)}>
+          <button
+            type="button"
+            className="button secondary"
+            aria-label={`Download ${file.name}`}
+            onClick={() => onDownload(file)}
+          >
             Download
           </button>
         </li>

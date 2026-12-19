@@ -1,4 +1,5 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { trackEvent } from './analytics'
 import { Dropzone } from './components/dropzone'
 import { FileList } from './components/file-list'
@@ -7,11 +8,11 @@ import { Previews } from './components/previews'
 import { SiteFooter } from './components/site-footer'
 import { SnippetBox } from './components/snippet-box'
 import { type GeneratedFile, generate } from './core/generate'
-import { inspectSvg } from './core/svg'
 import { useRasterizer } from './hooks/use-rasterizer'
 import { downloadBytes, slugify } from './lib/download'
 import { type FormState, INITIAL_FORM, toGenerateOptions } from './lib/form'
 import { SAMPLE_SVG } from './lib/sample'
+import { svgProblem } from './lib/svg-problem'
 import { zipFiles } from './lib/zip'
 
 type Source = { svg: string; fileName: string }
@@ -22,33 +23,76 @@ export default function App() {
   const [pasted, setPasted] = useState('')
   const [form, setForm] = useState<FormState>(INITIAL_FORM)
   const [problem, setProblem] = useState<string | null>(null)
+  const [cleared, setCleared] = useState<{ source: Source; form: FormState } | null>(null)
+  const sourceHeading = useRef<HTMLHeadingElement>(null)
+  const undoButton = useRef<HTMLButtonElement>(null)
   const deferredForm = useDeferredValue(form)
 
   const outcome = useMemo(() => {
     if (!rasterizer || !source) return null
     try {
       return { result: generate(source.svg, toGenerateOptions(deferredForm), rasterizer) }
-    } catch (error) {
-      return { error: error instanceof Error ? error.message : 'The icons could not be generated.' }
+    } catch {
+      // An SVG chosen before the renderer was ready has not been test-drawn yet.
+      return {
+        error: svgProblem(source.svg, rasterizer) ?? 'The icons could not be made. Reload the page and try again.',
+      }
     }
   }, [rasterizer, source, deferredForm])
 
+  // A file dropped beside a dropzone would otherwise replace the app with that file.
+  useEffect(() => {
+    function refuseStrayFile(event: DragEvent) {
+      if (event.defaultPrevented || !event.dataTransfer?.types.includes('Files')) return
+      event.preventDefault()
+      event.dataTransfer.dropEffect = 'none'
+    }
+    window.addEventListener('dragover', refuseStrayFile)
+    window.addEventListener('drop', refuseStrayFile)
+    return () => {
+      window.removeEventListener('dragover', refuseStrayFile)
+      window.removeEventListener('drop', refuseStrayFile)
+    }
+  }, [])
+
+  const checkSvg = (svg: string) => svgProblem(svg, rasterizer)
+
   function loadSvg(svg: string, fileName: string) {
-    try {
-      inspectSvg(svg)
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : 'That SVG could not be read.')
+    const found = checkSvg(svg)
+    if (found) {
+      setProblem(found)
       return
     }
-    setProblem(null)
-    setSource({ svg, fileName })
+    const wasEmpty = !source
+    flushSync(() => {
+      setProblem(null)
+      setCleared(null)
+      setSource({ svg, fileName })
+    })
+    // The controls that loaded the first file go away with the empty state.
+    if (wasEmpty) sourceHeading.current?.focus()
     trackEvent('icons_generated')
   }
 
   function reset() {
-    setSource(null)
-    setProblem(null)
-    setForm(INITIAL_FORM)
+    flushSync(() => {
+      if (source) setCleared({ source, form })
+      setSource(null)
+      setProblem(null)
+      setForm(INITIAL_FORM)
+    })
+    undoButton.current?.focus()
+  }
+
+  function undoReset() {
+    if (!cleared) return
+    flushSync(() => {
+      setSource(cleared.source)
+      setForm(cleared.form)
+      setProblem(null)
+      setCleared(null)
+    })
+    sourceHeading.current?.focus()
   }
 
   const result = outcome && 'result' in outcome ? outcome.result : null
@@ -78,16 +122,22 @@ export default function App() {
 
         {rendererError ? (
           <p className="alert" role="alert">
-            The image renderer did not load: {rendererError} Reload the page to try again.
+            The image renderer did not load, so no icons can be made. Check your connection and reload the page.
           </p>
         ) : null}
 
         <section className="panel" aria-labelledby="source-heading">
-          <h2 id="source-heading">1. Your SVG</h2>
+          <h2 id="source-heading" ref={sourceHeading} tabIndex={-1}>
+            1. Your SVG
+          </h2>
+          {/* Always in the page, so that what appears further down is announced. */}
+          <p className="visually-hidden" role="status">
+            {source && result ? [`Icons ready for ${source.fileName}.`, ...result.warnings].join(' ') : ''}
+          </p>
           {source ? (
             <div className="source-row">
               <p className="file-chip">
-                {source.fileName}
+                <span>{source.fileName}</span>
                 <button type="button" className="link-button" onClick={reset}>
                   Start over
                 </button>
@@ -102,6 +152,16 @@ export default function App() {
             </div>
           ) : (
             <>
+              {cleared ? (
+                <div className="source-row cleared">
+                  <p className="file-chip">
+                    <span>Cleared {cleared.source.fileName} and your options.</span>
+                    <button ref={undoButton} type="button" className="link-button" onClick={undoReset}>
+                      Undo
+                    </button>
+                  </p>
+                </div>
+              ) : null}
               <Dropzone onSvg={loadSvg} onError={setProblem} />
               <div className="source-alt">
                 <button type="button" className="button secondary" onClick={() => loadSvg(SAMPLE_SVG, 'sample.svg')}>
@@ -145,14 +205,14 @@ export default function App() {
             form={form}
             resolved={result?.resolved ?? null}
             onChange={(patch) => setForm((current) => ({ ...current, ...patch }))}
-            onError={setProblem}
+            checkSvg={checkSvg}
           />
         ) : null}
 
         {result ? (
           <>
             {result.warnings.length > 0 ? (
-              <ul className="alert warnings" role="status">
+              <ul className="alert warnings">
                 {result.warnings.map((warning) => (
                   <li key={warning}>{warning}</li>
                 ))}

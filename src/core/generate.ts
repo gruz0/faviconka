@@ -71,7 +71,7 @@ export function generate(svg: string, options: GenerateOptions, rasterize: Raste
   if (!tileColor) {
     tileColor = '#ffffff'
     warnings.push(
-      'No filled <rect> was found in the SVG, so the app icons use a white tile. Pass a tile colour to change it.',
+      'No filled <rect> was found in the SVG, so the app icons use a white tile. Set a tile colour to change it.',
     )
   }
 
