@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/gruz0/faviconka/compare/v1.1.0...v1.1.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* add the Google Search Console verification file ([#4](https://github.com/gruz0/faviconka/issues/4)) ([4fa3be2](https://github.com/gruz0/faviconka/commit/4fa3be24845eeabd4b216f233665ae5c72a77660))
+
 ## [1.1.0](https://github.com/gruz0/faviconka/compare/v1.0.0...v1.1.0) (2026-12-15)
 
 
