@@ -1,3 +1,4 @@
+import { normalizeColor } from '../core/color'
 import type { GenerateOptions } from '../core/generate'
 import { VITE_BASE_URL } from '../core/snippet'
 
@@ -35,8 +36,9 @@ export function toGenerateOptions(form: FormState): GenerateOptions {
   const baseUrl = form.baseMode === 'vite' ? VITE_BASE_URL : form.baseMode === 'custom' ? form.customBase : '/'
   return {
     name: form.name,
-    tileColor: form.tileColor,
-    themeColor: form.themeColor,
+    // An unreadable colour is reported beside its field, so it is not passed on to be warned about twice.
+    tileColor: normalizeColor(form.tileColor) ?? '',
+    themeColor: normalizeColor(form.themeColor) ?? '',
     themeColorMeta: form.themeColorMeta,
     maskableScale: form.maskableScale,
     appleScale: form.appleScale,
