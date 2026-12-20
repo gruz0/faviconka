@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/gruz0/faviconka/compare/v1.1.2...v1.2.0) (2026-12-20)
+
+
+### Features
+
+* link the footer credit to alexkadyrov.com ([#8](https://github.com/gruz0/faviconka/issues/8)) ([0189f31](https://github.com/gruz0/faviconka/commit/0189f3176a1a0b55d26ae19138331fda4de27430))
+
 ## [1.1.2](https://github.com/gruz0/faviconka/compare/v1.1.1...v1.1.2) (2026-12-19)
 
 
